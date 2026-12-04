@@ -27,9 +27,9 @@ python -m pip install -r requirements.txt
 | S3 | `Figure_S3.py` | `Data/Figure_S3_Data.xlsx` |
 | S4 | `Figure_S4.py` | `Data/Figure_S4_Data.xlsx` |
 
-`Trace data/` contains 29 JSON files. Filenames beginning with `Plot_`
-(underscore) identify revisit plots. The S1 script generates both the CH₄
-and CO₂ panel figures from JSON files; it does not use Excel templates.
+`Trace data/` contains 29 JSON files. Filenames beginning with `Plot-`
+(hyphen) identify Campaign 1 (C1; 20 files), and filenames beginning with `Plot_`(underscore) identify Campaign 2 (C2; revisit; 9 files). 
+Campaigns are identified from filenames, not from JSON notes.
 
 ## Run the scripts
 
