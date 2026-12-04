@@ -52,7 +52,7 @@ original manuscript TIFFs in the local `Figures/` folder.
 
 ## Verification
 
-All nine scripts ran successfully in the fresh Windows environment. In a
-separate local comparison of ten regenerated and manuscript TIFF pairs, seven
-were pixel-identical. Figure 2, Figure 5, and S1 CO₂ were visually consistent
-with the manuscript versions but had different pixel dimensions.
+## Verification
+
+All nine scripts ran successfully on Windows from a freshly extracted
+GitHub ZIP and generated the ten expected TIFFs in `figure_outputs/`.
