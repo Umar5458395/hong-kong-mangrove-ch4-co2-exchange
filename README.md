@@ -1,0 +1,60 @@
+# Hong Kong mangrove sediment CH₄ and CO₂ exchange
+
+This repository contains the Python scripts and input data used to regenerate
+Figures 1–5 and Supplementary Figures S1–S4 for the manuscript.
+
+## Setup
+
+All nine scripts were tested from Windows PowerShell in a fresh virtual
+environment using Python 3.12.12. From the repository root, install the tested
+dependencies into your Python environment:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## Figure inputs
+
+| Figure | Script in `Code/` | Required input |
+|---|---|---|
+| 1 | `Figure_1.py` | `Data/Figure_1_Data.xlsx` |
+| 2 | `Figure_2.py` | `Data/Figure_2_Data.xlsx` |
+| 3 | `Figure_3.py` | `Data/Figure_3_Data.xlsx` |
+| 4 | `Figure_4.py` | `Data/Figure_4_Data.xlsx` |
+| 5 | `Figure_5.py` | `Data/Mangrove_Analysis_Models_v2.xlsx` |
+| S1a and S1b | `Figure_S1a and S1b.py` | Raw JSON files in `Trace data/` |
+| S2 | `Figure_S2.py` | `Data/Figure_S2_Data.xlsx` |
+| S3 | `Figure_S3.py` | `Data/Figure_S3_Data.xlsx` |
+| S4 | `Figure_S4.py` | `Data/Figure_S4_Data.xlsx` |
+
+`Trace data/` contains 29 JSON files. Filenames beginning with `Plot_`
+(underscore) identify revisit plots. The S1 script generates both the CH₄
+and CO₂ panel figures from JSON files; it does not use Excel templates.
+
+## Run the scripts
+
+From the repository root, run the commands below using the Python environment
+where the dependencies are installed. Keep the quotes around the S1 script
+path because its filename contains spaces.
+
+```bash
+python Code/Figure_1.py
+python Code/Figure_2.py
+python Code/Figure_3.py
+python Code/Figure_4.py
+python Code/Figure_5.py
+python "Code/Figure_S1a and S1b.py"
+python Code/Figure_S2.py
+python Code/Figure_S3.py
+python Code/Figure_S4.py
+```
+
+Regenerated figures are written to `figure_outputs/`, separately from the
+original manuscript TIFFs in the local `Figures/` folder.
+
+## Verification
+
+All nine scripts ran successfully in the fresh Windows environment. In a
+separate local comparison of ten regenerated and manuscript TIFF pairs, seven
+were pixel-identical. Figure 2, Figure 5, and S1 CO₂ were visually consistent
+with the manuscript versions but had different pixel dimensions.
