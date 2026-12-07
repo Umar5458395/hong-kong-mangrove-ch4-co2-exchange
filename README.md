@@ -27,7 +27,7 @@ python -m pip install -r requirements.txt
 | S3 | `Figure_S3.py` | `Data/Figure_S3_Data.xlsx` |
 | S4 | `Figure_S4.py` | `Data/Figure_S4_Data.xlsx` |
 
-`Trace data/` contains 29 JSON files. Filenames beginning with `Plot-/` (hyphen) correspond to Campaign 1 (C1; 20 files), whereas filenames beginning with `Plot_/` (underscore) correspond to Campaign 2 (C2; revisit; 9 files). Campaign membership is determined from the filename prefix, not from the JSON notes.
+`Trace data/` contains 29 JSON files. Filenames beginning with `Plot-/` (hyphen) correspond to Campaign 1 (C1; 20 files), whereas filenames beginning with `Plot_/` (underscore) correspond to Campaign 2 (C2; revisit; 9 files). Campaign membership is determined from the filename prefix, not from the JSON notes. Together, these files comprise the complete trace-level dataset used throughout the study, covering all chamber deployments included in the manuscript analyses.
 
 ## Run the scripts
 
