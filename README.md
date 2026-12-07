@@ -21,7 +21,7 @@ python -m pip install -r requirements.txt
 | 2 | `Figure_2.py` | `Data/Figure_2_Data.xlsx` |
 | 3 | `Figure_3.py` | `Data/Figure_3_Data.xlsx` |
 | 4 | `Figure_4.py` | `Data/Figure_4_Data.xlsx` |
-| 5 | `Figure_5.py` | `Data/Mangrove_Analysis_Models_v2.xlsx` |
+| 5 | `Figure_5.py` | `Data/Figure_5_Data.xlsx` |
 | S1a and S1b | `Figure_S1a and S1b.py` | Raw JSON files in `Trace data/` |
 | S2 | `Figure_S2.py` | `Data/Figure_S2_Data.xlsx` |
 | S3 | `Figure_S3.py` | `Data/Figure_S3_Data.xlsx` |
