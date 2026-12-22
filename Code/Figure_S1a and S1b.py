@@ -22,8 +22,10 @@ from scipy.stats import linregress, t
 # 1. PATHS, LAYOUT AND FONT SIZES
 # ============================================================
 
-BASE_DIR = Path(__file__).resolve().parents[1]
-DEFAULT_INPUT_DIR = BASE_DIR / "Trace data"
+BASE_DIR = Path(
+    r"D:\2nd Manuscript Document\Code and Data\Individual code and data"
+)
+DEFAULT_INPUT_DIR = BASE_DIR / "inputs"
 DEFAULT_OUTPUT_DIR = BASE_DIR / "figure_outputs"
 
 DEFAULT_DPI = 300
@@ -396,7 +398,13 @@ def format_flux(value):
     return f"{sign}{a:.3f}"
 
 
-def colored_flag_lines(reason):
+PANEL_STATUS_OVERRIDE = {
+    ("C2", 10, "ID_test_108/REP_1", "CH4"):
+        "Code 36: dead band;\ncode 4: post-dead-band window.",
+}
+
+
+def colored_flag_lines(reason, r=None):
     mapping = {
         "negative flux": ("Negative flux", NEGATIVE_COLOR),
         "export R2 < 0.25": ("R² < 0.25", OTHER_FLAG_COLOR),
@@ -405,11 +413,19 @@ def colored_flag_lines(reason):
         "OLS/Fo disagreement": ("OLS/F₀ diff.", OTHER_FLAG_COLOR),
     }
 
+
     result = []
     for item in map(str.strip, reason.split(";")):
         if not item:
             continue
         if item.startswith("status "):
+            key = (
+                (r["Campaign"], r["Plot"], r["Deployment_ID"], r["Gas"])
+                if r is not None else None
+            )
+            if key in PANEL_STATUS_OVERRIDE:
+                result.append((PANEL_STATUS_OVERRIDE[key], STATUS_COLOR))
+                continue
             codes = item.split()[1]
             period = "pre-fit" if "before fit window" in item else "fit"
             result.append((f"Status {codes} ({period})", STATUS_COLOR))
@@ -500,7 +516,7 @@ def add_panel_header(ax, index, r):
 def add_metric_badge(ax, r, renderer):
     fonts = FONTS[r["Gas"]]
     metrics = f"F₀ = {format_flux(r['Fo'])}  |  R² = {r['Export_R2']:.2f}"
-    flags = colored_flag_lines(r["Reason"])
+    flags = colored_flag_lines(r["Reason"], r)
 
     rows = [
         TextArea(metrics, textprops={
