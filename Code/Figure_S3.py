@@ -1,4 +1,4 @@
-%matplotlib inline
+
 
 from pathlib import Path
 
