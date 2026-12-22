@@ -1,4 +1,4 @@
-
+%matplotlib inline
 
 from pathlib import Path
 
@@ -14,13 +14,11 @@ from scipy.stats import spearmanr, t as student_t
 # ============================================================
 # 1. WORKBOOK AND OUTPUT
 # ============================================================
-BASE_DIR = Path(__file__).resolve().parents[1]
-WORKBOOK = BASE_DIR / "Data" / "Figure_S3_Data.xlsx"
-
+WORKBOOK = Path.cwd() / "Figure_S3_Data.xlsx"
 if not WORKBOOK.is_file():
     raise FileNotFoundError(f"Figure S3 workbook not found:\n{WORKBOOK}")
 
-OUT_DIR = BASE_DIR / "figure_outputs"
+OUT_DIR = WORKBOOK.resolve().parent / "plots"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 PNG_PATH = OUT_DIR / "Figure_S3_tide_elevation_lag.png"
@@ -29,7 +27,7 @@ EXPORT_DPI = 600
 
 
 # ============================================================
-# 2. APPEARANCE — font sizes, colours and spacing are set here
+# 2. APPEARANCE
 # ============================================================
 FIGSIZE = (12.8, 4.85)
 
@@ -39,7 +37,7 @@ FONT = {
     "axis_label": 13.5,
     "tick": 11.5,
     "legend": 12.8,
-    "annotation": 12.6,     # text inside the panels
+    "annotation": 12.6,
 }
 
 available_fonts = {f.name for f in font_manager.fontManager.ttflist}
@@ -49,10 +47,9 @@ FONT_FAMILY = next(
 )
 
 INK = "#202A33"
-TEXT_INSIDE = "#000000"     # all text drawn inside the panels
+TEXT_INSIDE = "#000000"
 BORDER = "#292929"
-REF = "#606B76"             # reference lines (not text)
-BAND = "#E3EAF1"
+REF = "#606B76"
 PEAK_BAND = "#EDF1F5"
 
 STYLE = {
@@ -84,7 +81,6 @@ STYLE = {
 }
 
 # Cluster: (colour, marker, base scatter area in points squared)
-# Marker shapes and relative sizes follow Figures 3-5.
 CLUSTERS = {
     "NW": ("#1175AF", "s", 56 * 0.95),
     "NE": ("#D55E00", "v", 56 * 1.20),
@@ -92,22 +88,25 @@ CLUSTERS = {
     "E":  ("#E51889", "D", 56 * 0.88),
 }
 
-# Gas: (display label, colour, marker) — same gas colours as Figures 4 and S2
+# Gas: (display label, colour, marker)
 GASES = {
     "CH4": ("CH₄", "#0072B2", "o"),
     "CO2": ("CO₂", "#7B3FA0", "s"),
 }
 
-# Ring around the NW cluster in panel a (set RING_CLUSTER = None to remove)
 RING_CLUSTER = "NW"
-RING_LABEL = "NW cluster"   # italic label, placed where there is free space
-RING_MARGIN = 1.10          # >1 enlarges the ring around the outermost point
+RING_LABEL = "NW cluster"
+RING_MARGIN = 1.10
 RING_FILL_ALPHA = 0.07
 RING_LINEWIDTH = 1.4
 
 LAGS = np.array([-4, -3, -2, -1, 0])
 TIDE_COLS = ["Tide t-4", "Tide t-3", "Tide t-2", "Tide t-1", "Tide t0"]
-OFFSET_M = 0.146
+
+# Panel A uses the already-converted column in the workbook.
+ELEV_COL = "PlotElevation_m"
+TIDE_HKPD_COL = "Tide_t0_HKPD"
+PANEL_A_COLS = [ELEV_COL, TIDE_HKPD_COL]
 
 
 # ============================================================
@@ -128,13 +127,12 @@ def read_c1(sheet, required):
     return df
 
 
-# Panel a: the Data sheet holds several records per plot, so reduce to one
-# point per plot (after checking that each plot has a single elevation/tide).
-data = read_c1("Data", ["PlotID", "PlotElevation_m", "Tide_t0", "Cluster"])
-for col in ["PlotElevation_m", "Tide_t0"]:
+# Panel A: reduce to one point per plot after checking consistency.
+data = read_c1("Data", ["PlotID", *PANEL_A_COLS, "Cluster"])
+for col in PANEL_A_COLS:
     data[col] = pd.to_numeric(data[col], errors="coerce")
 
-data = data.dropna(subset=["PlotElevation_m", "Tide_t0", "Cluster"]).copy()
+data = data.dropna(subset=[*PANEL_A_COLS, "Cluster"]).copy()
 data["Cluster"] = data["Cluster"].astype(str).str.strip().str.upper()
 data["PlotID"] = data["PlotID"].astype(str).str.strip()
 
@@ -144,12 +142,13 @@ unknown = sorted(set(data["Cluster"]) - set(CLUSTERS))
 if unknown:
     raise ValueError(f"Panel A: unrecognised cluster labels: {unknown}")
 
-spread = data.groupby("PlotID")[["PlotElevation_m", "Tide_t0"]].nunique()
+spread = data.groupby("PlotID")[PANEL_A_COLS].nunique()
 if (spread > 1).any().any():
     raise ValueError("Panel A: a plot has more than one elevation or tide value.")
 data = data.drop_duplicates("PlotID").reset_index(drop=True)
 N_PLOTS = len(data)
 
+# Panel B: retain the original workbook inputs and rank calculations.
 visits = read_c1("Plot_Visits", ["CH4 median", "CO2 median", *TIDE_COLS])
 visits = visits.apply(pd.to_numeric, errors="coerce")
 
@@ -170,8 +169,6 @@ for gas in GASES:
         sample_sizes.append(n)
     lag_rhos[gas] = np.asarray(vals)
 
-# A common reference line is meaningful only if all comparisons have the
-# same number of complete pairs (t-based approximation to p = 0.05).
 rho_crit = None
 if len(set(sample_sizes)) == 1:
     dfree = sample_sizes[0] - 2
@@ -244,14 +241,12 @@ def cluster_ring(ax, x, y, color, margin, fill_alpha, linewidth):
     if len(pts) < 3:
         raise ValueError("Need at least three points for a cluster ring.")
 
-    # Work in axis-fraction units so the ring looks like a clean ellipse on
-    # the page even though the x and y axes have different scales.
     xlim, ylim = ax.get_xlim(), ax.get_ylim()
     span = np.array([xlim[1] - xlim[0], ylim[1] - ylim[0]])
     origin = np.array([xlim[0], ylim[0]])
     unit = (pts - origin) / span
 
-    # Khachiyan's algorithm for the minimum-volume enclosing ellipse
+    # Khachiyan's algorithm for the minimum-volume enclosing ellipse.
     n, d = unit.shape
     q = np.vstack([unit.T, np.ones(n)])
     u = np.full(n, 1.0 / n)
@@ -266,30 +261,31 @@ def cluster_ring(ax, x, y, color, margin, fill_alpha, linewidth):
             u = new_u
             break
         u = new_u
+
     centre = unit.T @ u
     shape = np.linalg.inv(unit.T @ np.diag(u) @ unit - np.outer(centre, centre)) / d
     vals, vecs = np.linalg.eigh(shape)
     radii = 1.0 / np.sqrt(vals) * margin
 
     t = np.linspace(0, 2 * np.pi, 361)
-    outline = centre + (vecs @ np.vstack([radii[0] * np.cos(t),
-                                          radii[1] * np.sin(t)])).T
+    outline = centre + (
+        vecs @ np.vstack([radii[0] * np.cos(t), radii[1] * np.sin(t)])
+    ).T
     outline = outline * span + origin
 
-    ax.fill(outline[:, 0], outline[:, 1], facecolor=color, alpha=fill_alpha,
-            edgecolor="none", zorder=1.5)
-    ax.plot(outline[:, 0], outline[:, 1], color=color, linewidth=linewidth,
-            linestyle=(0, (5, 3)), zorder=3, solid_capstyle="round")
+    ax.fill(
+        outline[:, 0], outline[:, 1], facecolor=color, alpha=fill_alpha,
+        edgecolor="none", zorder=1.5,
+    )
+    ax.plot(
+        outline[:, 0], outline[:, 1], color=color, linewidth=linewidth,
+        linestyle=(0, (5, 3)), zorder=3, solid_capstyle="round",
+    )
     return outline
 
 
 def place_ring_label(ax, outline, text, avoid, all_points):
-    """Put an italic label next to the ring in the first free position.
-
-    Tries above, below, right, then left of the ring and keeps the first
-    position that stays inside the panel and touches no point, no other
-    text and not the ring itself.
-    """
+    """Put an italic label next to the ring in the first free position."""
     fig = ax.figure
     cx = 0.5 * (outline[:, 0].min() + outline[:, 0].max())
     cy = 0.5 * (outline[:, 1].min() + outline[:, 1].max())
@@ -311,20 +307,25 @@ def place_ring_label(ax, outline, text, avoid, all_points):
         )
         fig.canvas.draw()
         box = label.get_window_extent(fig.canvas.get_renderer())
-        inside_panel = (box.x0 > ax.bbox.x0 and box.x1 < ax.bbox.x1
-                        and box.y0 > ax.bbox.y0 and box.y1 < ax.bbox.y1)
+        inside_panel = (
+            box.x0 > ax.bbox.x0 and box.x1 < ax.bbox.x1
+            and box.y0 > ax.bbox.y0 and box.y1 < ax.bbox.y1
+        )
 
         def hits(px, margin):
-            return bool(((px[:, 0] > box.x0 - margin) & (px[:, 0] < box.x1 + margin)
-                         & (px[:, 1] > box.y0 - margin) & (px[:, 1] < box.y1 + margin)
-                         ).any())
+            return bool((
+                (px[:, 0] > box.x0 - margin) & (px[:, 0] < box.x1 + margin)
+                & (px[:, 1] > box.y0 - margin) & (px[:, 1] < box.y1 + margin)
+            ).any())
 
         clear = (
             inside_panel
             and not hits(point_px, pad)
             and not hits(ring_px, 1.5)
-            and not any(box.overlaps(a.get_window_extent(fig.canvas.get_renderer()))
-                        for a in avoid)
+            and not any(
+                box.overlaps(a.get_window_extent(fig.canvas.get_renderer()))
+                for a in avoid
+            )
         )
         if clear:
             return label, name
@@ -347,7 +348,7 @@ with plt.rc_context(STYLE):
         style_panel(ax)
 
     # --------------------------------------------------------
-    # PANEL A — recorded tide vs surveyed elevation
+    # PANEL A — gauge tide and surveyed elevation on HKPD
     # --------------------------------------------------------
     panel_header(ax_a, "a", "Recorded tide and plot elevation")
 
@@ -356,17 +357,9 @@ with plt.rc_context(STYLE):
     ax_a.set_xticks(np.arange(1.4, 2.81, 0.2))
     ax_a.set_yticks(np.arange(0.5, 3.01, 0.5))
     ax_a.set_xlabel("Surveyed plot elevation (m, HKPD)")
-    ax_a.set_ylabel("Gauge tide height (m; Chart Datum)")
+    ax_a.set_ylabel("Gauge tide height (m, HKPD)")
 
-    x_line = np.linspace(
-        data[["PlotElevation_m", "Tide_t0"]].min().min(),
-        data[["PlotElevation_m", "Tide_t0"]].max().max(),
-        200,
-    )
-    ax_a.fill_between(
-        x_line, x_line - OFFSET_M, x_line + OFFSET_M,
-        color=BAND, linewidth=0, zorder=1,
-    )
+    x_line = np.linspace(*ax_a.get_xlim(), 200)
     ax_a.plot(
         x_line, x_line, color=REF,
         linewidth=1.25, linestyle=(0, (4, 3)), zorder=2,
@@ -375,20 +368,19 @@ with plt.rc_context(STYLE):
     # The label follows the displayed diagonal even if the size changes.
     x_label = 2.18
     diag_text = ax_a.text(
-        x_label, x_label + OFFSET_M + 0.025,
-        "1:1 line ± 0.146 m datum offset",
+        x_label, x_label + 0.025,
+        "1:1 line",
         rotation=45, transform_rotates_text=True, rotation_mode="anchor",
         ha="center", va="bottom",
         fontsize=FONT["annotation"], color=TEXT_INSIDE, zorder=4,
     )
 
-    # Ring around one cluster (drawn first so the points sit on top of it)
     ring_outline = None
     if RING_CLUSTER is not None:
         ring_pts = data.loc[data["Cluster"].eq(RING_CLUSTER)]
         if len(ring_pts) >= 3:
             ring_outline = cluster_ring(
-                ax_a, ring_pts["PlotElevation_m"], ring_pts["Tide_t0"],
+                ax_a, ring_pts[ELEV_COL], ring_pts[TIDE_HKPD_COL],
                 CLUSTERS[RING_CLUSTER][0], RING_MARGIN,
                 RING_FILL_ALPHA, RING_LINEWIDTH,
             )
@@ -400,7 +392,7 @@ with plt.rc_context(STYLE):
             continue
 
         ax_a.scatter(
-            sub["PlotElevation_m"], sub["Tide_t0"],
+            sub[ELEV_COL], sub[TIDE_HKPD_COL],
             marker=marker, s=size,
             facecolor=color, edgecolor="white",
             linewidth=0.8, zorder=5,
@@ -420,14 +412,13 @@ with plt.rc_context(STYLE):
         **LEGEND_STYLE,
     )
 
-    # Plot 1 is the only plot inside the datum-offset band (and the plot
-    # excluded in the sensitivity analysis), so it is named directly.
+    # Label Plot 1 for reference in the common-datum comparison.
     plot_one = data.loc[data["PlotID"].str.fullmatch(r"(?i)plot\s*1")]
     plot_one_text = None
     if len(plot_one) == 1:
         plot_one_text = ax_a.annotate(
             "Plot 1",
-            xy=(plot_one["PlotElevation_m"].iloc[0], plot_one["Tide_t0"].iloc[0]),
+            xy=(plot_one[ELEV_COL].iloc[0], plot_one[TIDE_HKPD_COL].iloc[0]),
             xytext=(8, -7), textcoords="offset points",
             ha="left", va="top", fontsize=FONT["annotation"],
             color=TEXT_INSIDE, zorder=6,
@@ -439,7 +430,6 @@ with plt.rc_context(STYLE):
         fontsize=FONT["annotation"], color=TEXT_INSIDE, fontstyle="italic",
     )
 
-    # Italic cluster label in the best free spot next to the ring
     ring_label, ring_label_side = None, None
     if ring_outline is not None and RING_LABEL:
         avoid = [legend_a, n_text, diag_text]
@@ -447,7 +437,7 @@ with plt.rc_context(STYLE):
             avoid.append(plot_one_text)
         ring_label, ring_label_side = place_ring_label(
             ax_a, ring_outline, RING_LABEL, avoid,
-            data[["PlotElevation_m", "Tide_t0"]].to_numpy(),
+            data[PANEL_A_COLS].to_numpy(),
         )
 
     # --------------------------------------------------------
@@ -479,7 +469,7 @@ with plt.rc_context(STYLE):
         crit_text = ax_b.annotate(
             "p ≈ 0.05",
             xy=(0.97, rho_crit),
-            xycoords=ax_b.get_yaxis_transform(),  # axes x, data y
+            xycoords=ax_b.get_yaxis_transform(),
             xytext=(0, 4), textcoords="offset points",
             ha="right", va="bottom",
             fontsize=FONT["annotation"], fontstyle="italic", color=TEXT_INSIDE,
@@ -536,6 +526,7 @@ with plt.rc_context(STYLE):
     # --------------------------------------------------------
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
+
     for ax, badge in BADGES:
         patch = badge.get_bbox_patch().get_window_extent(renderer)
         assert abs(patch.x0 - ax.bbox.x0) < 1.5 and abs(patch.y0 - ax.bbox.y1) < 1.5, (
@@ -546,8 +537,10 @@ with plt.rc_context(STYLE):
     for text in (peak_text, stat_text):
         box = text.get_window_extent(renderer)
         assert not box.overlaps(legend_box), "Peak label overlaps the legend."
-        assert (box.x0 > ax_b.bbox.x0 and box.x1 < ax_b.bbox.x1
-                and box.y1 < ax_b.bbox.y1), "Peak label leaves the panel."
+        assert (
+            box.x0 > ax_b.bbox.x0 and box.x1 < ax_b.bbox.x1
+            and box.y1 < ax_b.bbox.y1
+        ), "Peak label leaves the panel."
 
     if rho_crit is not None:
         crit_box = crit_text.get_window_extent(renderer)
@@ -560,10 +553,11 @@ with plt.rc_context(STYLE):
         lo = ax_a.transData.transform(ring_outline).min(axis=0)
         hi = ax_a.transData.transform(ring_outline).max(axis=0)
         assert (lo > [ax_a.bbox.x0, ax_a.bbox.y0]).all() and (
-            hi < [ax_a.bbox.x1, ax_a.bbox.y1]).all(), "Cluster ring leaves the panel."
+            hi < [ax_a.bbox.x1, ax_a.bbox.y1]
+        ).all(), "Cluster ring leaves the panel."
         others = data.loc[~data["Cluster"].eq(RING_CLUSTER)]
         stray = MplPath(ring_outline).contains_points(
-            others[["PlotElevation_m", "Tide_t0"]].to_numpy()
+            others[PANEL_A_COLS].to_numpy()
         )
         assert not stray.any(), "Cluster ring also encloses plots from other clusters."
 
