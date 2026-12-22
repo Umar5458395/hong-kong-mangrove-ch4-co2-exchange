@@ -50,9 +50,3 @@ python Code/Figure_S4.py
 Regenerated figures are written to `figure_outputs/`, separately from the
 original manuscript TIFFs in the local `Figures/` folder.
 
-## Verification
-
-## Verification
-
-All nine scripts ran successfully on Windows from a freshly extracted
-GitHub ZIP and generated the ten expected TIFFs in `figure_outputs/`.
