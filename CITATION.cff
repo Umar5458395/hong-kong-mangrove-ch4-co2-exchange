@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it using the metadata below."
+title: "Scale-Dependent Environmental Associations of Mangrove Sediment Methane and Carbon Dioxide Exchange"
+type: software
+authors:
+  - family-names: "Umar"
+    given-names: "Muhammad"
+    affiliation: "Department of Land Surveying and Geospatial Science, The Hong Kong Polytechnic University, Hong Kong, China"
+  - family-names: "Nazeer"
+    given-names: "Majid"
+    email: "majid.nazeer@connect.polyu.hk"
+    affiliation: "Department of Land Surveying and Geospatial Science, The Hong Kong Polytechnic University, Hong Kong, China"
+  - family-names: "Wong"
+    given-names: "Man Sing"
+    affiliation: "Department of Land Surveying and Geospatial Science, The Hong Kong Polytechnic University, Hong Kong, China; State Key Laboratory of Climate Resilience for Coastal Cities, The Hong Kong Polytechnic University, Hong Kong, China; Research Institute for Sustainable Urban Development, The Hong Kong Polytechnic University, Hong Kong, China; Research Institute for Land and Space, The Hong Kong Polytechnic University, Kowloon, Hong Kong, China; Otto Poon Research Institute for Climate-Resilient Infrastructure, The Hong Kong Polytechnic University, Hong Kong, China"
+  - family-names: "Yu"
+    given-names: "Xinyu"
+    affiliation: "Department of Land Surveying and Geospatial Science, The Hong Kong Polytechnic University, Hong Kong, China"
+repository-code: "https://github.com/Umar5458395/hong-kong-mangrove-ch4-co2-exchange"
+abstract: "Python scripts, input data and raw chamber trace data used to regenerate Figures 1-5 and Supplementary Figures S1-S4 for the manuscript on scale-dependent environmental associations of mangrove sediment methane and carbon dioxide exchange in Hong Kong."
+keywords:
+  - Mangrove sediments
+  - Methane
+  - Carbon dioxide
+  - Environmental predictors
+  - coastal wetlands
+  - blue carbon
+  - spatial scale
+  - phosphorus
